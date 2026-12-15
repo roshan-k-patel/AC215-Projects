@@ -242,7 +242,7 @@ ul.task-list li input[type="checkbox"] {
 <!-- sidebar -->
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">On this page</h2><ul><li><a href="#the-problem" class="nav-link" data-scroll-target="#the-problem">The problem</a></li><li><a href="#what-honest-alpha-does" class="nav-link" data-scroll-target="#what-honest-alpha-does">What Honest Alpha does</a></li><li><a href="#raising-the-bar" class="nav-link" data-scroll-target="#raising-the-bar">Raising the bar</a></li><li><a href="#recording-every-test" class="nav-link" data-scroll-target="#recording-every-test">Recording every test</a></li><li><a href="#running-the-agent-in-a-container" class="nav-link" data-scroll-target="#running-the-agent-in-a-container">Running the agent in a container</a></li><li><a href="#testing-it" class="nav-link" data-scroll-target="#testing-it">Testing it</a></li><li><a href="#using-it" class="nav-link" data-scroll-target="#using-it">Using it</a></li></ul><div class="quarto-other-links"><h2>Project links</h2><ul><li><a href="https://honestalpha.dev"><i class="bi bi-graph-up"></i>Try Honest Alpha</a></li><li><a href="https://github.com/roshan-k-patel/AC215_honest-alpha"><i class="bi bi-github"></i>Code on GitHub</a></li><li><a href="https://honestalpha.dev/demo"><i class="bi bi-play-btn"></i>Demo video</a></li></ul></div></nav>
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">On this page</h2><ul><li><a href="#the-problem" class="nav-link" data-scroll-target="#the-problem">The problem</a></li><li><a href="#what-honest-alpha-does" class="nav-link" data-scroll-target="#what-honest-alpha-does">What Honest Alpha does</a></li><li><a href="#raising-the-bar" class="nav-link" data-scroll-target="#raising-the-bar">Raising the bar</a></li><li><a href="#recording-every-test" class="nav-link" data-scroll-target="#recording-every-test">Recording every test</a></li><li><a href="#limiting-what-the-agent-can-do" class="nav-link" data-scroll-target="#limiting-what-the-agent-can-do">Limiting what the agent can do</a></li><li><a href="#testing-it" class="nav-link" data-scroll-target="#testing-it">Testing it</a></li><li><a href="#using-it" class="nav-link" data-scroll-target="#using-it">Using it</a></li></ul><div class="quarto-other-links"><h2>Project links</h2><ul><li><a href="https://honestalpha.dev"><i class="bi bi-graph-up"></i>Try Honest Alpha</a></li><li><a href="https://github.com/roshan-k-patel/AC215_honest-alpha"><i class="bi bi-github"></i>Code on GitHub</a></li><li><a href="https://honestalpha.dev/demo"><i class="bi bi-play-btn"></i>Demo video</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -367,15 +367,20 @@ signal was dropped months ago, and you get the original entries back. No
 AI writes the answer, so it can’t misremember.</p>
 <figure class="ha" id="ha-ask" role="img" aria-label="An example search of the log. The question is why the weather signal was dropped. The results are the original test, with a score of 2.46, and the later decision to drop it because the bar had reached 2.73."></figure>
 </section>
-<section id="running-the-agent-in-a-container" class="level2">
-<h2>Running the agent in a container</h2>
-<p>The agent runs in its own container with no stock returns and no
-route to the database, so it can’t run a test without it being counted
-or change how it is scored.</p>
-<p>Kubernetes network rules enforce this, and every release checks them
-with real connections. Our public demo uses scripted AI responses, so
-its agent has no internet access either. With a live model, the agent
-can connect out to reach that model.</p>
+<section id="limiting-what-the-agent-can-do" class="level2">
+<h2>Limiting what the agent can do</h2>
+<p>The agent connects to our test service through <strong>MCP</strong>,
+a standard way for AI agents to use tools. It gets four tools: run a
+test, list the datasets, check the count and read the limits. None of
+them can change a record or skip the count. If the agent asks for
+something outside the rules, such as testing the months held back for
+the final check, the service refuses and logs the request.</p>
+<p>It also runs in its own container, with no stock returns and no route
+to the database, so it can’t go around the test service. Kubernetes
+network rules enforce this, and every release checks them with real
+connections. Our public demo uses scripted AI responses, so its agent
+has no internet access either. With a live model, the agent can connect
+out to reach that model.</p>
 <figure class="ha" id="ha-pods" role="img" aria-label="Four containers on Kubernetes. The web app can connect to the test service and the database. The AI agent can connect to the test service only; the database and web app are blocked. The test service can connect to the database. The database opens no connections."></figure>
 </section>
 <section id="testing-it" class="level2">
