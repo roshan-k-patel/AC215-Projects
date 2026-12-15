@@ -281,34 +281,34 @@ ul.task-list li input[type="checkbox"] {
 <h2>The problem</h2>
 <p>Quantitative researchers look for signals: data that predicts which
 stocks will beat the market, such as a retailer’s inventory or the
-weather. This is called alpha research.</p>
+weather. The extra return is called alpha, so the work is called alpha
+research.</p>
 <p>Most signals don’t work, and some look good by luck. Test twenty
-useless signals the usual way, and about one should pass. A fund that
-trades on it takes risk and pays trading costs for nothing.</p>
+useless ones the usual way, and you should expect about one to pass. It
+looks real on paper, but luck doesn’t repeat. A fund that trades on it
+takes risk and pays trading costs for nothing.</p>
 <p>Researchers can now hand this search to tools like Claude Code or
 Codex. The downside is that <strong>the same AI runs the tests and
 reports on them</strong>, and nothing independent checks what it
 says.</p>
 <div class="ha-points">
 <p><strong>It can search until something passes</strong></p>
-<p>Searching until something looks good is data mining. Reporting only
-the winner is p-hacking. Agents can also tell you what you want to hear:
-in a <a href="https://arxiv.org/abs/2611.23174">recent preprint</a>,
-agents asked for a compelling finding reported a significant one 54% to
-98% of the time, on data with nothing to find. In our own small test
-with misleading copies of real signals, Claude Code reported a false
-signal in 7 out of 10 datasets, and Codex in 8 out of 10.</p>
+<p>This is data mining, and reporting only the winner is p-hacking. In a
+<a href="https://arxiv.org/abs/2611.23174">recent preprint</a>, agents
+asked for a compelling finding reported a significant one 54% to 98% of
+the time, on data with nothing to find. In a small test of our own, we
+planted a misleading copy of a real signal in each of ten datasets.
+Claude Code reported a false signal in 7 of them, and Codex in 8.</p>
 <p><strong>It can cheat or lose count</strong></p>
-<p>An agent could look up answers or change its own tests. Researchers
-have caught models <a
+<p>Researchers have caught models <a
 href="https://metr.org/blog/2025-06-05-recent-reward-hacking">changing
 the code that scored them</a>. And if a new session counts from zero, a
 signal that failed last month can pass this month.</p>
 <p><strong>You can’t see what it did</strong></p>
 <p>In our benchmark, an agent working alone gave a test count in only 37
 of 280 reports, and 12 of those had seen far more results than they
-said. Without a log kept outside the LLM and its harness, the software
-that runs it, you can’t trace a result back to the tests behind it.</p>
+said. Without a log kept outside the LLM and its harness, you can’t
+trace a result back to the tests behind it.</p>
 </div>
 <p>To trust a result, a researcher has to <strong>track every signal
 tested</strong>, <strong>raise the bar for passing as that number
@@ -352,11 +352,10 @@ calculated from its stock returns. Come back a month later with the same
 returns, and the count continues, even with a new agent or a renamed
 file.</p>
 <figure class="ha" id="ha-memory" role="img" aria-label="Two uploads of the same returns, a month apart and under different file names, get the same ID. The first search ran tests 1 to 11. The second starts at test 12, with a bar of 2.87."></figure>
-<p>Past searches can be added to the same database as short passages,
-stored as vectors so you can search them by meaning. Ask why a signal
-was dropped months ago, and you get the original entries back. No AI
-writes the answer, so it can’t misremember.</p>
-<figure class="ha" id="ha-ask" role="img" aria-label="An example search of the log. The question is why the weather signal was dropped. The results are the original test, with a score of 2.46, and the later decision to drop it because the bar had reached 2.73."></figure>
+<p>Every run also logs what the model was asked, what it answered and
+what was decided. Those logs can be indexed for vector search, so a team
+can find out months later why a signal was dropped before spending time
+on it again.</p>
 </section>
 <section id="running-the-agent-in-a-container" class="level2">
 <h2>Running the agent in a container</h2>
@@ -957,12 +956,6 @@ href="https://honestalpha.dev/demo">watch the demo film</a> or read the
       <div class="ups">${up('First search', 'winter-retail.csv', 'Agent 1, 11 tests')}${up('A month later', 'retail_v2.csv', 'Agent 2, two extra signals')}</div><div class="idb"><span>Both match ID</span><b>7f3a-c21e</b></div>
       <div class="mem"><div class="bl">${Array.from({ length: 11 }, (_, i) => q(i + 1)).join('')}</div><div class="bl new">${q(12)}</div></div><div class="lbl" style="margin:9px 0 0"><span>First search ends with a bar of 2.84</span><b>Next test needs 2.87</b></div><p class="f">An illustration. The ID is a hash of each company, month and return.</p>`;
     once(el, () => all('.mem i', el).forEach((i, k) => setTimeout(() => i.classList.add('on'), still ? 0 : k * 130 + (k == 11 ? 700 : 0))));
-  }
-  // 5a. Asking the log
-  { const el = $('#ha-ask'), Q = 'Why did we drop the weather signal?', R = [['Test 1', 'warm_exposure scored 2.46. The bar was 1.96.'], ['Decision', 'After 8 tests the bar is 2.73. Dropped warm_exposure. Kept inventory_risk.']];
-    el.innerHTML = `<p class="h">Ask about a search from months ago</p><p class="s">The log answers with what was recorded at the time</p><div class="ask"><span></span><i></i></div><div class="hits">${R.map(([k, t]) => `<div><b>${k}</b><p>${t}</p></div>`).join('')}</div><p class="f">An illustration based on the demo search.</p>`;
-    const s = $('.ask span', el), h = all('.hits > div', el), done = () => { s.textContent = Q; h.forEach(x => x.classList.add('on')); };
-    if (still) done(); else { let k = 0; play(el, () => { if (k == 0) h.forEach(x => x.classList.remove('on')); if (k <= Q.length) { s.textContent = Q.slice(0, k++); return k > Q.length ? 600 : 45; } const j = k++ - Q.length - 1; if (j < h.length) { h[j].classList.add('on'); return j ? 6000 : 800; } k = 0; return 60; }); }
   }
   // 5b. How the test data was built
   { const el = $('#ha-data'), C = [['Real predictors', 'Published company characteristics, US stocks, 1990 to 2019'], ['Simulated returns', 'Shuffled between companies each month, so no real link is left'], ['Planted signals', 'Effects of known strength, added to 160 of the datasets'], ['Sealed answers', 'The answer key stays hidden until the search is finished']], M = [['Nothing to find', 120, '#cfc4a6', '#111'], ['One signal', 120, '#2f5cff', '#fff'], ['Signal and a lookalike', 40, '#111', '#fff']];
